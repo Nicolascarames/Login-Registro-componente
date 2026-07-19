@@ -40,6 +40,7 @@ export function useProfile(): UseProfileResult {
     const { data, error: fetchError } = await client.from("profiles").select("*").eq("id", user.id).single();
     if (fetchError) {
       setError(fetchError.message);
+      setProfile(null);
     } else {
       setProfile(data as Profile);
       setError(null);

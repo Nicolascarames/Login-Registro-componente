@@ -44,6 +44,9 @@ export function AdminPanel() {
     }
   }
 
+  // Removes only the profiles row — the anon-key client cannot delete auth.users
+  // (that needs the Supabase Admin API / service_role, out of scope for this kit).
+  // The account can still authenticate afterward but has no profile row.
   async function handleDelete(userId: string) {
     const { error: deleteError } = await client.from("profiles").delete().eq("id", userId);
     if (deleteError) {
