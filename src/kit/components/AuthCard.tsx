@@ -110,7 +110,7 @@ export function AuthCard({ onAuthenticated }: AuthCardProps) {
     );
 
   const forgotForm = (
-    <form onSubmit={handleForgot} className="flex w-full max-w-xl flex-col gap-5 sm:gap-6">
+    <form onSubmit={handleForgot} noValidate className="flex w-full max-w-xl flex-col gap-5 sm:gap-6">
       <div>
         <h1 className="text-[38px] font-medium leading-tight tracking-tight">{t.forgotTitle}</h1>
         <p className="mt-2 text-base text-white/40">{t.forgotSubtitle}</p>
@@ -140,7 +140,7 @@ export function AuthCard({ onAuthenticated }: AuthCardProps) {
   );
 
   const mainForm = (
-    <form onSubmit={submit} className="flex w-full max-w-xl flex-col gap-5 sm:gap-6">
+    <form onSubmit={submit} noValidate className="flex w-full max-w-xl flex-col gap-5 sm:gap-6">
       <div className="flex gap-1 self-start rounded-xl bg-surface p-1">
         {(["signup", "login"] as const).map((m) => (
           <button

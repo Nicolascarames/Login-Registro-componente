@@ -30,7 +30,7 @@ describe("AuthCard", () => {
 
   it("renders the login form by default with the configured title", () => {
     render(<AuthCard />);
-    expect(screen.getByText(t.loginTitle)).toBeInTheDocument();
+    expect(screen.getAllByText(t.loginTitle).length).toBeGreaterThan(0);
   });
 
   it("switches to signup and shows first/last name fields", () => {

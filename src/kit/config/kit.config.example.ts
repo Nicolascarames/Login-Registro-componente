@@ -6,7 +6,7 @@ export const authKitConfig: AuthKitConfig = {
     logoIcon: "Moon",
   },
   auth: {
-    variant: "centered",
+    variant: "split",
     heroMediaType: "video",
     heroMediaSrc:
       "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260506_081238_406ed0e3-5d83-436e-a512-0bbff7ec5b95.mp4",
