@@ -1,10 +1,10 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import type { SupabaseClient } from "@supabase/supabase-js";
+import type { AuthKitClient } from "../lib/supabaseClient";
 import { KitProvider, useAuthKitConfig } from "./KitProvider";
 import { authKitConfig } from "../config/kit.config.example";
 
-const fakeClient = {} as SupabaseClient;
+const fakeClient = {} as AuthKitClient;
 
 function Consumer() {
   const { config, client } = useAuthKitConfig();

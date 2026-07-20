@@ -4,7 +4,7 @@ import { InputGroup } from "./InputGroup";
 import { PrimaryButton } from "./PrimaryButton";
 
 export function ProfileForm() {
-  const { profile, loading, updateUsername, uploadAvatar, changeEmail } = useProfile();
+  const { profile, loading, error, updateUsername, uploadAvatar, changeEmail } = useProfile();
   const [username, setUsername] = useState("");
   const [newEmail, setNewEmail] = useState("");
   const [editingEmail, setEditingEmail] = useState(false);
@@ -12,8 +12,20 @@ export function ProfileForm() {
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  if (loading || !profile) {
+  if (loading) {
     return <div className="p-6 text-white/50">Loading…</div>;
+  }
+
+  // A failed fetch (RLS, missing row, network) leaves `profile` null just
+  // like the loading state does — surfacing `error` here instead of falling
+  // through to "no profile" avoids masking a real backend error as an
+  // infinite loading spinner.
+  if (error) {
+    return <div className="p-6 text-red-300">Could not load your profile: {error}</div>;
+  }
+
+  if (!profile) {
+    return <div className="p-6 text-white/50">No profile found for this account.</div>;
   }
 
   const currentUsername = username || profile.username || "";

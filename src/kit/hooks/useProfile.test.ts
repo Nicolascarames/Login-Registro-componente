@@ -1,7 +1,7 @@
 import { renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const mockUser = { id: "user-1" };
+const mockUser = { id: "user-1", email: "alex@example.com" };
 
 vi.mock("./useAuth", () => ({
   useAuth: () => ({ user: mockUser }),
@@ -9,11 +9,16 @@ vi.mock("./useAuth", () => ({
 
 const singleMock = vi.fn();
 const updateEqMock = vi.fn();
+const insertSingleMock = vi.fn();
+const insertMock = vi.fn((values: Record<string, unknown>) => ({
+  select: () => ({ single: () => insertSingleMock(values) }),
+}));
 const fromMock = vi.fn(() => ({
   select: () => ({ eq: () => ({ single: singleMock }) }),
   update: (values: Record<string, unknown>) => ({
     eq: (col: string, val: string) => updateEqMock(values, col, val),
   }),
+  insert: insertMock,
 }));
 
 const uploadMock = vi.fn();
@@ -85,5 +90,32 @@ describe("useProfile", () => {
     await waitFor(() => expect(result.current.loading).toBe(false));
     await result.current.changeEmail("new@x.com");
     expect(updateUserMock).toHaveBeenCalledWith({ email: "new@x.com" });
+  });
+
+  it("self-provisions a profile row when the account has none here yet (shared auth.users, first login on this app)", async () => {
+    singleMock.mockResolvedValueOnce({
+      data: null,
+      error: { code: "PGRST116", message: "Cannot coerce the result to a single JSON object" },
+    });
+    insertSingleMock.mockResolvedValue({
+      data: {
+        id: "user-1",
+        username: "alex_user-1",
+        first_name: null,
+        last_name: null,
+        avatar_url: null,
+        role: "user",
+        created_at: "now",
+        updated_at: "now",
+      },
+      error: null,
+    });
+
+    const { result } = renderHook(() => useProfile());
+    await waitFor(() => expect(result.current.loading).toBe(false));
+
+    expect(insertMock).toHaveBeenCalledWith({ id: "user-1", username: "alex_user-1" });
+    expect(result.current.error).toBeNull();
+    expect(result.current.profile?.username).toBe("alex_user-1");
   });
 });

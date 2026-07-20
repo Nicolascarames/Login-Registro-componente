@@ -16,9 +16,10 @@ const baseProfile = {
   updated_at: "now",
 };
 
-let mockState: { profile: typeof baseProfile | null; loading: boolean } = {
+let mockState: { profile: typeof baseProfile | null; loading: boolean; error: string | null } = {
   profile: baseProfile,
   loading: false,
+  error: null,
 };
 
 vi.mock("../hooks/useProfile", () => ({
@@ -27,7 +28,6 @@ vi.mock("../hooks/useProfile", () => ({
     updateUsername: updateUsernameMock,
     uploadAvatar: uploadAvatarMock,
     changeEmail: changeEmailMock,
-    error: null,
     refresh: vi.fn(),
   }),
 }));
@@ -37,16 +37,23 @@ import { ProfileForm } from "./ProfileForm";
 describe("ProfileForm", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mockState = { profile: baseProfile, loading: false };
+    mockState = { profile: baseProfile, loading: false, error: null };
     updateUsernameMock.mockResolvedValue(undefined);
     uploadAvatarMock.mockResolvedValue(undefined);
     changeEmailMock.mockResolvedValue(undefined);
   });
 
   it("shows a loading state while the profile loads", () => {
-    mockState = { profile: null, loading: true };
+    mockState = { profile: null, loading: true, error: null };
     render(<ProfileForm />);
     expect(screen.getByText(/Loading/i)).toBeInTheDocument();
+  });
+
+  it("shows the error instead of an infinite loading spinner when the fetch fails", () => {
+    mockState = { profile: null, loading: false, error: "permission denied" };
+    render(<ProfileForm />);
+    expect(screen.getByText(/permission denied/i)).toBeInTheDocument();
+    expect(screen.queryByText(/^Loading/i)).not.toBeInTheDocument();
   });
 
   it("renders the current username and role", () => {

@@ -1,10 +1,10 @@
 import { createContext, useContext, type ReactNode } from "react";
-import type { SupabaseClient } from "@supabase/supabase-js";
+import type { AuthKitClient } from "../lib/supabaseClient";
 import type { AuthKitConfig } from "../types";
 
 interface KitContextValue {
   config: AuthKitConfig;
-  client: SupabaseClient;
+  client: AuthKitClient;
 }
 
 const KitContext = createContext<KitContextValue | null>(null);

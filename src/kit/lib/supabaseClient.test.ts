@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const createClientMock = vi.fn(() => ({ mocked: true }));
+const createClientMock = vi.fn((..._args: unknown[]) => ({ mocked: true }));
 vi.mock("@supabase/supabase-js", () => ({
   createClient: (...args: unknown[]) => createClientMock(...args),
 }));

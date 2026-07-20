@@ -37,7 +37,26 @@ export function useProfile(): UseProfileResult {
       return;
     }
     setLoading(true);
-    const { data, error: fetchError } = await client.from("profiles").select("*").eq("id", user.id).single();
+    let { data, error: fetchError } = await client.from("profiles").select("*").eq("id", user.id).single();
+
+    // PGRST116 = no row matched `.single()`. This is expected the first time
+    // an account that already existed (shared auth.users across apps, e.g. a
+    // user who signed up on a different app in the same Supabase project)
+    // logs into THIS app: the signup trigger only ever fires for brand-new
+    // `auth.users` inserts, so it never ran for them here. Self-provision a
+    // row now instead of leaving the user stuck on a permanent error —
+    // RLS's own insert-own policy already allows this (auth.uid() = id).
+    if (fetchError?.code === "PGRST116") {
+      const emailPrefix = (user.email ?? "user").split("@")[0];
+      const inserted = await client
+        .from("profiles")
+        .insert({ id: user.id, username: `${emailPrefix}_${user.id.slice(0, 6)}` })
+        .select("*")
+        .single();
+      data = inserted.data;
+      fetchError = inserted.error;
+    }
+
     if (fetchError) {
       setError(fetchError.message);
       setProfile(null);
